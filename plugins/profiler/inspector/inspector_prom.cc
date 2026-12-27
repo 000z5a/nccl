@@ -233,6 +233,20 @@ static void inspectorPromGetVersion(char* version, size_t versionSize) {
   version[versionSize - 1] = '\0';
 }
 
+// Escapes backslash, double quote and line feed, as the Prometheus text format requires for label values.
+static std::string inspectorPromEscapeLabelValue(const char* value) {
+  std::string escaped;
+  for (; *value != '\0'; value++) {
+    if (*value == '\n') {
+      escaped += "\\n";
+      continue;
+    }
+    if (*value == '\\' || *value == '"') escaped += '\\';
+    escaped += *value;
+  }
+  return escaped;
+}
+
 static inspectorResult_t inspectorPromGetLabelsColl(char* labels,
                                                     size_t labelSize,
                                                     const char* nodeName,
@@ -258,7 +272,7 @@ static inspectorResult_t inspectorPromGetLabelsColl(char* labels,
                      jobId ? jobId : "unknown",
                      (nodeName && nodeName[0]) ? nodeName : "unknown",
                      (gpuName && gpuName[0]) ? gpuName : "unknown",
-                     (commName && commName[0]) ? commName : "unknown",
+                     (commName && commName[0]) ? inspectorPromEscapeLabelValue(commName).c_str() : "unknown",
                      nnodes,
                      nranks,
                      ncclFuncToString(func),
@@ -318,7 +332,7 @@ static inspectorResult_t inspectorPromGetLabelsP2p(char* labels,
                      jobId ? jobId : "unknown",
                      (nodeName && nodeName[0]) ? nodeName : "unknown",
                      (gpuName && gpuName[0]) ? gpuName : "unknown",
-                     (commName && commName[0]) ? commName : "unknown",
+                     (commName && commName[0]) ? inspectorPromEscapeLabelValue(commName).c_str() : "unknown",
                      nnodes,
                      nranks,
                      ncclFuncToString(func),

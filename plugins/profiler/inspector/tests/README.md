@@ -26,3 +26,10 @@ The lifecycle suite runs with SN output both off and on.
 
 These regressions complement, rather than replace, real-GPU AllReduce/SendRecv
 validation of environment parsing, network callbacks and output-reader compatibility.
+
+`test_prom_labels.py` checks that the Prometheus writer escapes label values. It compiles
+`inspector_prom.cc` and needs the CUDA headers (`CUDA_HOME` or `CUDA_INC`), but no GPU:
+
+```sh
+python3 tests/test_prom_labels.py
+```
