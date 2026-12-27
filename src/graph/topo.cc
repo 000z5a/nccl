@@ -1435,6 +1435,7 @@ ncclResult_t ncclTopoForceMerge(struct ncclXml* xml, struct ncclTopoNetInfo* net
            "NET/IB : Invalid NCCL_NET_FORCE_MERGE specified %s. Couldn't parse substring %s. Please provide a "
            "semicolon-delimited list of comma-delimited NIC groups.",
            ncStr, semi);
+      semi = strtok_r(NULL, ";", &semi_token);
       continue;
     }
 
